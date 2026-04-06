@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión | Otaku Library</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <header class="navbar">
+        <div class="container navbar-content">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">⛩️</span>
+                <h1>Otaku<span>Library</span></h1>
+            </a>
+            <div class="nav-actions">
+                <button id="theme-toggle" aria-label="Cambiar tema">
+                    <span class="icon-sun">☀️</span>
+                    <span class="icon-moon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="auth-page">
+        <div class="auth-card">
+            <div class="auth-header">
+                <span class="auth-icon">🔐</span>
+                <h2>Iniciar Sesión</h2>
+                <p>Accede a tu cuenta de Otaku Library</p>
+            </div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Usuario o Email</label>
+                    <input type="text" id="login-username" placeholder="ej. otaku_fan" required>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="login-password" placeholder="Tu contraseña" required>
+                </div>
+                <button type="submit" class="btn-primary auth-submit">Entrar</button>
+            </form>
+
+            <div id="login-message" class="auth-message"></div>
+
+            <div class="auth-footer">
+                <p>¿No tienes cuenta? <a href="register.html">Regístrate aquí</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const body = document.body;
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        body.className = `${savedTheme}-theme`;
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            body.classList.contains('dark-theme')
+                ? (body.classList.replace('dark-theme', 'light-theme'), localStorage.setItem('theme', 'light'))
+                : (body.classList.replace('light-theme', 'dark-theme'), localStorage.setItem('theme', 'dark'));
+        });
+
+        const savedToken = localStorage.getItem('auth_token');
+        if (savedToken) {
+            window.location.href = 'index.html';
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const msg = document.getElementById('login-message');
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    localStorage.setItem('auth_token', data.token);
+                    localStorage.setItem('auth_user', JSON.stringify(data.user));
+                    msg.innerHTML = '<span style="color:#4caf50">✅ Login exitoso, redirigiendo...</span>';
+                    setTimeout(() => window.location.href = 'index.html', 1000);
+                } else {
+                    msg.innerHTML = `<span style="color:#f44336">❌ ${data.message}</span>`;
+                }
+            } catch (err) {
+                msg.innerHTML = '<span style="color:#f44336">❌ Error de conexión con el servidor</span>';
+            }
+        });
+    </script>
+</body>
+</html>

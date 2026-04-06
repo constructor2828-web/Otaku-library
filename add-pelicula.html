@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Añadir Película | Otaku Library Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <header class="navbar">
+        <div class="container navbar-content">
+            <div class="logo">
+                <span class="logo-icon">⛩️</span>
+                <h1>Otaku<span>Library</span></h1>
+            </div>
+            <div class="nav-actions" id="nav-actions">
+                <button id="theme-toggle" aria-label="Cambiar tema">
+                    <span class="icon-sun">☀️</span>
+                    <span class="icon-moon">🌙</span>
+                </button>
+                <a href="login.html" id="nav-login" class="btn-primary">Iniciar Sesión</a>
+                <div class="user-menu" id="user-menu" style="display:none;">
+                    <button class="user-btn" id="user-btn">
+                        <span id="user-avatar">👤</span>
+                        <span id="user-name">Usuario</span>
+                        <span class="user-badge" id="user-badge"></span>
+                    </button>
+                    <div class="user-dropdown" id="user-dropdown">
+                        <a href="index.html" class="user-dropdown-item">🏠 Inicio</a>
+                        <div class="admin-only" style="display:none;">
+                            <a href="add-anime.html" class="user-dropdown-item">📺 Añadir Anime</a>
+                            <a href="add-pelicula.html" class="user-dropdown-item">🎬 Añadir Película</a>
+                            <a href="add-manga.html" class="user-dropdown-item">📚 Añadir Manga</a>
+                            <div class="user-dropdown-divider"></div>
+                        </div>
+                        <button class="user-dropdown-item danger" id="logout-btn">🚪 Cerrar Sesión</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="admin-auth-required" id="auth-required">
+        <span class="lock-icon">🔐</span>
+        <h2>Acceso Restringido</h2>
+        <p>Necesitas iniciar sesión para acceder a esta sección.</p>
+        <a href="login.html" class="btn-primary">Iniciar Sesión</a>
+    </div>
+
+    <div class="admin-page" id="admin-content" style="display:none;">
+        <div class="admin-card">
+            <a href="index.html" class="back-link">← Volver a Otaku Library</a>
+            <h2>Añadir <span>Película</span></h2>
+            <p>Cada película se indexa con un ID numérico. Los archivos se guardan en <code>assets/peliculas/</code> como <code>{id}.png</code> (portada) y <code>{id}.mp4</code> (vídeo).</p>
+
+            <form id="add-pelicula-form" autocomplete="off">
+                <div class="form-group">
+                    <label>Título de la Película</label>
+                    <input type="text" id="peli-title" placeholder="ej. Spirited Away" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tipo / Estudio</label>
+                        <select id="peli-type">
+                            <option value="Ghibli">Studio Ghibli</option>
+                            <option value="Cyberpunk">Cyberpunk</option>
+                            <option value="Acción">Acción</option>
+                            <option value="Drama">Drama</option>
+                            <option value="Fantasía">Fantasía</option>
+                            <option value="Sci-Fi">Sci-Fi</option>
+                            <option value="Romance">Romance</option>
+                            <option value="Thriller">Thriller</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Año</label>
+                        <input type="number" id="peli-year" placeholder="ej. 2001" min="1960" max="2099" value="2024">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Director</label>
+                    <input type="text" id="peli-director" placeholder="ej. Hayao Miyazaki">
+                </div>
+
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea id="peli-desc" placeholder="Breve sinopsis de la película..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Requiere Suscripción</label>
+                    <select id="peli-premium">
+                        <option value="true">Sí — Solo suscriptores</option>
+                        <option value="false">No — Acceso libre</option>
+                    </select>
+                </div>
+
+                <div class="file-section">
+                    <div class="form-group">
+                        <label>🖼️ Portada (PNG/JPG) — se guardará como <code id="cover-name-preview">?.png</code></label>
+                        <input type="file" id="peli-cover" accept="image/png,image/jpeg,image/webp">
+                        <img id="cover-preview" class="img-preview" alt="Preview portada">
+                    </div>
+
+                    <div class="form-group">
+                        <label>🎬 Vídeo (MP4) — se guardará como <code id="video-name-preview">?.mp4</code></label>
+                        <input type="file" id="peli-video" accept="video/mp4,video/webm">
+                        <div id="video-preview-info" style="display:none; margin-top:0.5rem; color:var(--secondary); font-weight:600; font-size:0.9rem;"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary admin-submit">🎬 Añadir Película al Índice</button>
+            </form>
+
+            <div id="feedback" class="admin-feedback"></div>
+
+            <div class="admin-list">
+                <h3>📋 Películas indexadas (<span id="count">0</span>)</h3>
+                <div id="peli-list-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const body = document.body;
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        body.className = `${savedTheme}-theme`;
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            body.classList.contains('dark-theme')
+                ? (body.classList.replace('dark-theme', 'light-theme'), localStorage.setItem('theme', 'light'))
+                : (body.classList.replace('light-theme', 'dark-theme'), localStorage.setItem('theme', 'dark'));
+        });
+
+        const token = localStorage.getItem('auth_token');
+        const user = JSON.parse(localStorage.getItem('auth_user') || 'null');
+        const authRequired = document.getElementById('auth-required');
+        const adminContent = document.getElementById('admin-content');
+        const navLogin = document.getElementById('nav-login');
+        const userMenu = document.getElementById('user-menu');
+
+        if (token && user) {
+            authRequired.style.display = 'none';
+            adminContent.style.display = 'flex';
+            navLogin.style.display = 'none';
+            userMenu.style.display = 'block';
+            document.getElementById('user-name').textContent = user.username;
+            if (user.role === 'admin') {
+                document.getElementById('user-badge').textContent = 'ADMIN';
+                document.getElementById('user-badge').classList.add('show');
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
+            }
+        } else {
+            authRequired.classList.add('show');
+        }
+
+        document.getElementById('user-btn').addEventListener('click', () => {
+            document.getElementById('user-dropdown').classList.toggle('show');
+        });
+
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.user-menu')) {
+                document.getElementById('user-dropdown').classList.remove('show');
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('auth_user');
+            window.location.href = 'index.html';
+        });
+
+        function getAuthHeaders() {
+            const t = localStorage.getItem('auth_token');
+            return t ? { 'Authorization': `Bearer ${t}` } : {};
+        }
+
+        function getPelis() { return JSON.parse(localStorage.getItem('ol_peliculas') || '[]'); }
+        function savePelis(arr) { localStorage.setItem('ol_peliculas', JSON.stringify(arr)); }
+
+        function updateNamePreviews() {
+            const nextId = getPelis().length;
+            document.getElementById('cover-name-preview').textContent = `${nextId}.png`;
+            document.getElementById('video-name-preview').textContent = `${nextId}.mp4`;
+        }
+
+        const coverInput = document.getElementById('peli-cover');
+        const coverPreview = document.getElementById('cover-preview');
+        coverInput.addEventListener('change', () => {
+            const file = coverInput.files[0];
+            if (file) { coverPreview.style.display = 'block'; coverPreview.src = URL.createObjectURL(file); }
+        });
+
+        const videoInput = document.getElementById('peli-video');
+        const videoInfo = document.getElementById('video-preview-info');
+        videoInput.addEventListener('change', () => {
+            const file = videoInput.files[0];
+            if (file) {
+                const mb = (file.size / 1024 / 1024).toFixed(1);
+                videoInfo.style.display = 'block';
+                videoInfo.textContent = `✅ ${file.name} (${mb} MB)`;
+            }
+        });
+
+        function renderList() {
+            const pelis = getPelis();
+            document.getElementById('count').textContent = pelis.length;
+            updateNamePreviews();
+            const container = document.getElementById('peli-list-container');
+            if (pelis.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted);font-size:0.9rem;">Sin películas indexadas aún.</p>';
+                return;
+            }
+            container.innerHTML = pelis.map(p => `
+                <div class="admin-item">
+                    <span class="admin-item-id">#${p.id}</span>
+                    <span class="admin-item-title">${p.title}</span>
+                    <span class="admin-item-type">${p.type} · ${p.year}</span>
+                    <span style="font-size:0.75rem;color:${p.premium ? 'var(--primary)' : 'var(--text-muted)'}">
+                        ${p.premium ? '⭐ Premium' : '🆓 Libre'}
+                    </span>
+                    <button class="admin-item-delete" onclick="deletePeli(${p.id})">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        window.deletePeli = function(id) {
+            if (!confirm('¿Eliminar esta película?')) return;
+            let pelis = getPelis().filter(p => p.id !== id);
+            pelis = pelis.map((p, i) => ({ ...p, id: i, image: `assets/peliculas/${i}.png`, video: `assets/peliculas/${i}.mp4` }));
+            savePelis(pelis);
+            renderList();
+            showFeedback('Película eliminada del índice.', 'success');
+        };
+
+        document.getElementById('add-pelicula-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('peli-title').value.trim();
+            const type = document.getElementById('peli-type').value;
+            const year = parseInt(document.getElementById('peli-year').value);
+            const director = document.getElementById('peli-director').value.trim();
+            const desc = document.getElementById('peli-desc').value.trim();
+            const premium = document.getElementById('peli-premium').value === 'true';
+
+            if (!title) return showFeedback('El título es obligatorio.', 'error');
+
+            const pelis = getPelis();
+            const newId = pelis.length;
+
+            const coverFile = coverInput.files[0];
+            const videoFile = videoInput.files[0];
+
+            if (coverFile || videoFile) {
+                const formData = new FormData();
+                formData.append('id', newId);
+                formData.append('category', 'peliculas');
+                if (coverFile) formData.append('cover', coverFile);
+                if (videoFile) formData.append('video', videoFile);
+                try {
+                    await fetch('/api/upload', { method: 'POST', headers: getAuthHeaders(), body: formData });
+                } catch (err) {
+                    console.warn('Servidor no disponible:', err);
+                }
+            }
+
+            pelis.push({
+                id: newId,
+                title,
+                type,
+                year,
+                director: director || 'Desconocido',
+                desc: desc || 'Sin descripción.',
+                premium,
+                image: `assets/peliculas/${newId}.png`,
+                video: `assets/peliculas/${newId}.mp4`
+            });
+            savePelis(pelis);
+            renderList();
+            e.target.reset();
+            coverPreview.style.display = 'none';
+            videoInfo.style.display = 'none';
+            showFeedback(`✅ "${title}" añadida como #${newId}`, 'success');
+        });
+
+        function showFeedback(msg, type) {
+            const fb = document.getElementById('feedback');
+            fb.textContent = msg;
+            fb.className = `admin-feedback show ${type}`;
+            setTimeout(() => fb.className = 'admin-feedback', 4000);
+        }
+
+        if (token && user) renderList();
+    </script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Otaku Library | Tu Videoclub de Anime, Películas y Manga</title>
+    <meta name="description" content="Bienvenido a Otaku Library, el videoclub definitivo para los amantes del anime, las películas y el manga. Explora nuestra colección exclusiva.">
+
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <header class="navbar">
+        <div class="container navbar-content">
+            <div class="logo">
+                <span class="logo-icon">⛩️</span>
+                <h1>Otaku<span>Library</span></h1>
+            </div>
+            <nav class="nav-links">
+                <a href="#home" class="active">Inicio</a>
+                <a href="#coleccion">Colección</a>
+                <a href="#about">Sobre nosotros</a>
+            </nav>
+            <div class="nav-actions">
+                <button id="theme-toggle" aria-label="Cambiar tema">
+                    <span class="icon-sun">☀️</span>
+                    <span class="icon-moon">🌙</span>
+                </button>
+                <div class="auth-nav" id="auth-nav">
+                    <a href="login.html" class="btn-secondary nav-login">Iniciar Sesión</a>
+                    <a href="register.html" class="btn-primary nav-register">Unirse</a>
+                </div>
+                <div class="user-menu" id="user-menu-nav" style="display:none;">
+                    <button class="user-btn" id="user-btn-nav">
+                        <span id="user-avatar-nav">👤</span>
+                        <span id="user-name-nav">Usuario</span>
+                        <span class="user-badge" id="user-badge-nav"></span>
+                    </button>
+                    <div class="user-dropdown" id="user-dropdown-nav">
+                        <div class="admin-only" style="display:none;">
+                            <a href="add-anime.html" class="user-dropdown-item">📺 Añadir Anime</a>
+                            <a href="add-pelicula.html" class="user-dropdown-item">🎬 Añadir Película</a>
+                            <a href="add-manga.html" class="user-dropdown-item">📚 Añadir Manga</a>
+                            <div class="user-dropdown-divider"></div>
+                        </div>
+                        <button class="user-dropdown-item danger" id="logout-btn-nav">🚪 Cerrar Sesión</button>
+                    </div>
+                </div>
+            </div>
+            <button class="mobile-menu-btn" aria-label="Menu principal">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section (sin imagen IA) -->
+        <section id="home" class="hero">
+            <div class="hero-bg"></div>
+            <div class="container hero-content hero-centered">
+                <div class="hero-text">
+                    <span class="badge">Bienvenido a la Biblioteca Definitiva</span>
+                    <h2>Tu Puerta al <span>Multiverso</span> del Anime</h2>
+                    <p>El primer videoclub digital especializado en joyas clásicas y los últimos estrenos de la temporada. ¡Más de 10,000 títulos esperándote!</p>
+                    <div class="hero-btns">
+                        <a href="#coleccion" class="btn-primary btn-large">Explorar Colección</a>
+                        <a href="#about" class="btn-secondary btn-large">Sobre nosotros</a>
+                    </div>
+                    <!-- Stats -->
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <span class="stat-num" id="stat-animes">0</span>
+                            <span class="stat-label">Animes</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-num" id="stat-pelis">0</span>
+                            <span class="stat-label">Películas</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-num" id="stat-mangas">0</span>
+                            <span class="stat-label">Mangas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Filter -->
+        <section id="coleccion" class="filters-section">
+            <div class="container search-bar-container">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Busca tu anime, película o manga favorito...">
+                    <span class="search-icon">🔍</span>
+                </div>
+            </div>
+        </section>
+
+            <!-- Tabs Section -->
+        <section class="tabs-section">
+            <div class="tabs-bar">
+                <button class="tab-btn active" id="tab-anime" data-tab="anime">
+                    <span class="tab-icon">📺</span>
+                    <span>Anime</span>
+                </button>
+                <button class="tab-btn" id="tab-peliculas" data-tab="peliculas">
+                    <span class="tab-icon">🎬</span>
+                    <span>Películas</span>
+                </button>
+                <button class="tab-btn" id="tab-mangas" data-tab="mangas">
+                    <span class="tab-icon">📚</span>
+                    <span>Mangas</span>
+                </button>
+                <button class="tab-btn" id="tab-favoritos" data-tab="favoritos">
+                    <span class="tab-icon">❤️</span>
+                    <span>Favoritos</span>
+                </button>
+            </div>
+
+            <!-- Anime Tab Content -->
+            <div class="tab-content active" id="content-anime">
+                <div class="container">
+                    <div class="section-header">
+                        <h3>🎌 Colección de Anime</h3>
+                        <p>Las mejores series de animación japonesa</p>
+                    </div>
+                    <div class="items-grid" id="anime-grid">
+                        <!-- Cards injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Películas Tab Content -->
+            <div class="tab-content" id="content-peliculas">
+                <div class="container">
+                    <div class="section-header">
+                        <h3>🎥 Colección de Películas</h3>
+                        <p>Las mejores películas de animación y anime</p>
+                    </div>
+                    <div class="items-grid" id="peliculas-grid">
+                        <!-- Cards injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mangas Tab Content -->
+            <div class="tab-content" id="content-mangas">
+                <div class="container">
+                    <div class="section-header">
+                        <h3>📖 Colección de Mangas</h3>
+                        <p>Los mejores mangas indexados en nuestra biblioteca</p>
+                    </div>
+                    <div class="manga-search-bar">
+                        <div class="search-box manga-index-search">
+                            <input type="text" id="manga-search-input" placeholder="Buscar en el índice de mangas...">
+                            <span class="search-icon">🔍</span>
+                        </div>
+                    </div>
+                    <div class="items-grid" id="mangas-grid">
+                        <!-- Cards injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Favoritos Tab Content -->
+            <div class="tab-content" id="content-favoritos">
+                <div class="container">
+                    <div class="section-header">
+                        <h3>❤️ Tu Colección Favorita</h3>
+                        <p>Tus animes, películas y mangas marcados como favoritos</p>
+                    </div>
+                    <div class="items-grid" id="favoritos-grid">
+                        <!-- Cards injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section (sin imagen IA) -->
+        <section id="about" class="about-section">
+            <div class="container about-content about-no-image">
+                <div class="about-text">
+                    <h2>¿Por qué <span>Otaku Library</span>?</h2>
+                    <p>Nacimos con la pasión de preservar la cultura del anime y el manga. No somos solo una plataforma, somos una comunidad de coleccionistas y entusiastas.</p>
+                    <ul class="benefits-list">
+                        <li><span>✓</span> Calidad 4K y escaneos de alta calidad.</li>
+                        <li><span>✓</span> Subtítulos en más de 10 idiomas.</li>
+                        <li><span>✓</span> Acceso exclusivo a eventos y merchandising.</li>
+                        <li><span>✓</span> Más de 10,000 títulos disponibles.</li>
+                        <li><span>✓</span> Índice de búsqueda avanzado.</li>
+                    </ul>
+                </div>
+                <div class="about-decorative">
+                    <div class="deco-circle c1"></div>
+                    <div class="deco-circle c2"></div>
+                    <div class="deco-circle c3"></div>
+                    <div class="deco-text">⛩️</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <div class="logo">
+                    <span class="logo-icon">⛩️</span>
+                    <h3>Otaku<span>Library</span></h3>
+                </div>
+                <p>Tu refugio seguro en el mundo del anime y manga.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Colección</h4>
+                <a href="#" onclick="switchTab('anime')">Anime</a>
+                <a href="#" onclick="switchTab('peliculas')">Películas</a>
+                <a href="#" onclick="switchTab('mangas')">Mangas</a>
+            </div>
+            <div class="footer-links">
+                <h4>Admin</h4>
+                <a href="add-anime.html">Añadir Anime</a>
+                <a href="add-pelicula.html">Añadir Película</a>
+                <a href="add-manga.html">Añadir Manga</a>
+            </div>
+            <div class="footer-social">
+                <h4>Síguenos</h4>
+                <div class="social-icons">
+                    <a href="#">TW</a>
+                    <a href="#">IG</a>
+                    <a href="#">YT</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Otaku Library. Creado para los verdaderos fans.</p>
+        </div>
+    </footer>
+
+    <!-- Unlock Modal -->
+    <div id="unlock-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal unlock-close">&times;</span>
+            <div class="modal-header">
+                <span class="lock-icon">🔒</span>
+                <h3>Contenido Bloqueado</h3>
+                <p>Este contenido requiere un código de acceso de la biblioteca física.</p>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="unlock-code" placeholder="Introduce tu código aquí...">
+                <button id="submit-unlock" class="btn-primary">Desbloquear</button>
+                <div id="unlock-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="detail-modal" class="modal detail-modal">
+        <div class="modal-content detail-modal-content">
+            <span class="close-modal detail-close">&times;</span>
+            <div class="detail-modal-body">
+                <div class="detail-poster">
+                    <img id="detail-image" src="" alt="">
+                    <div class="detail-video-badge" id="detail-video-badge" style="display:none;">▶️ Reproducir Vídeo</div>
+                </div>
+                <div class="detail-info">
+                    <span class="detail-category-tag" id="detail-category"></span>
+                    <h2 id="detail-title"></h2>
+                    <div class="detail-meta" id="detail-meta"></div>
+                    <p class="detail-desc" id="detail-desc"></p>
+                    <div class="detail-actions">
+                        <button class="btn-primary btn-large" id="detail-play-btn" style="display:none;">
+                            <span>▶️</span> Reproducir Vídeo
+                        </button>
+                        <button class="btn-secondary" id="detail-favorite-btn">
+                            <span>🤍</span> <span id="fav-btn-text">Añadir a Favoritos</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

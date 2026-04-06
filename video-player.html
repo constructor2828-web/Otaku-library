@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reproductor | Otaku Library</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0c0b10;
+            color: #f0f0f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .player-container {
+            width: 100%;
+            max-width: 1000px;
+            padding: 2rem;
+        }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        video {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #ff2e7e, #e91e63);
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,46,126,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="player-container">
+        <h1>🎬 Reproduciendo...</h1>
+        <video id="video-player" controls autoplay>
+            <source id="video-source" src="" type="video/mp4">
+            Tu navegador no soporta videos.
+        </video>
+        <div style="text-align: center;">
+            <a href="index.html" class="back-btn">← Volver a Otaku Library</a>
+        </div>
+    </div>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const videoSrc = params.get('src');
+        const title = params.get('title') || 'Video';
+        document.querySelector('h1').textContent = '🎬 ' + decodeURIComponent(title);
+        
+        if (videoSrc) {
+            document.getElementById('video-source').src = videoSrc;
+            document.getElementById('video-player').load();
+        }
+    </script>
+</body>
+</html>

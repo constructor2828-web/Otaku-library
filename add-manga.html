@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Añadir Manga | Otaku Library Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <header class="navbar">
+        <div class="container navbar-content">
+            <div class="logo">
+                <span class="logo-icon">⛩️</span>
+                <h1>Otaku<span>Library</span></h1>
+            </div>
+            <div class="nav-actions" id="nav-actions">
+                <button id="theme-toggle" aria-label="Cambiar tema">
+                    <span class="icon-sun">☀️</span>
+                    <span class="icon-moon">🌙</span>
+                </button>
+                <a href="login.html" id="nav-login" class="btn-primary">Iniciar Sesión</a>
+                <div class="user-menu" id="user-menu" style="display:none;">
+                    <button class="user-btn" id="user-btn">
+                        <span id="user-avatar">👤</span>
+                        <span id="user-name">Usuario</span>
+                        <span class="user-badge" id="user-badge"></span>
+                    </button>
+                    <div class="user-dropdown" id="user-dropdown">
+                        <a href="index.html" class="user-dropdown-item">🏠 Inicio</a>
+                        <div class="admin-only" style="display:none;">
+                            <a href="add-anime.html" class="user-dropdown-item">📺 Añadir Anime</a>
+                            <a href="add-pelicula.html" class="user-dropdown-item">🎬 Añadir Película</a>
+                            <a href="add-manga.html" class="user-dropdown-item">📚 Añadir Manga</a>
+                            <div class="user-dropdown-divider"></div>
+                        </div>
+                        <button class="user-dropdown-item danger" id="logout-btn">🚪 Cerrar Sesión</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="admin-auth-required" id="auth-required">
+        <span class="lock-icon">🔐</span>
+        <h2>Acceso Restringido</h2>
+        <p>Necesitas iniciar sesión para acceder a esta sección.</p>
+        <a href="login.html" class="btn-primary">Iniciar Sesión</a>
+    </div>
+
+    <div class="admin-page" id="admin-content" style="display:none;">
+        <div class="admin-card">
+            <a href="index.html" class="back-link">← Volver a Otaku Library</a>
+            <h2>Añadir <span>Manga</span></h2>
+            <p>Cada manga se añade al índice de búsqueda. La portada se guarda en <code>assets/mangas/</code> como <code>{id}.png</code> (los mangas solo tienen portada, no vídeo).</p>
+
+            <form id="add-manga-form" autocomplete="off">
+                <div class="form-group">
+                    <label>Título del Manga</label>
+                    <input type="text" id="manga-title" placeholder="ej. Berserk" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tipo / Género</label>
+                        <select id="manga-type">
+                            <option value="Shonen">Shonen</option>
+                            <option value="Seinen">Seinen</option>
+                            <option value="Shojo">Shojo</option>
+                            <option value="Josei">Josei</option>
+                            <option value="Isekai">Isekai</option>
+                            <option value="Horror">Horror</option>
+                            <option value="Deportes">Deportes</option>
+                            <option value="Fantasía">Fantasía</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Año</label>
+                        <input type="number" id="manga-year" placeholder="ej. 1989" min="1940" max="2099" value="2024">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Autor</label>
+                        <input type="text" id="manga-author" placeholder="ej. Kentaro Miura">
+                    </div>
+                    <div class="form-group">
+                        <label>Nº Tomos</label>
+                        <input type="number" id="manga-volumes" placeholder="ej. 40" min="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Descripción (aparece en el índice de búsqueda)</label>
+                    <textarea id="manga-desc" placeholder="Breve sinopsis del manga..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Tags para el índice de búsqueda (separados por coma)</label>
+                    <input type="text" id="manga-tags" placeholder="ej. aventura, oscuro, samurai, magia">
+                </div>
+
+                <div class="form-group">
+                    <label>🖼️ Portada (PNG/JPG) — se guardará como <code id="cover-name-preview">?.png</code></label>
+                    <input type="file" id="manga-cover" accept="image/png,image/jpeg,image/webp">
+                    <img id="cover-preview" class="img-preview" alt="Preview portada">
+                </div>
+
+                <button type="submit" class="btn-primary admin-submit">📚 Añadir Manga al Índice</button>
+            </form>
+
+            <div id="feedback" class="admin-feedback"></div>
+
+            <div class="admin-list">
+                <h3>🔍 Índice de Búsqueda (<span id="count">0</span> mangas)</h3>
+                <div class="manga-admin-search">
+                    <div class="search-box" style="max-width:100%;margin-bottom:1.5rem;">
+                        <input type="text" id="admin-manga-search" placeholder="Buscar en el índice...">
+                        <span class="search-icon">🔍</span>
+                    </div>
+                </div>
+                <div id="manga-list-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const body = document.body;
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        body.className = `${savedTheme}-theme`;
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            body.classList.contains('dark-theme')
+                ? (body.classList.replace('dark-theme', 'light-theme'), localStorage.setItem('theme', 'light'))
+                : (body.classList.replace('light-theme', 'dark-theme'), localStorage.setItem('theme', 'dark'));
+        });
+
+        const token = localStorage.getItem('auth_token');
+        const user = JSON.parse(localStorage.getItem('auth_user') || 'null');
+        const authRequired = document.getElementById('auth-required');
+        const adminContent = document.getElementById('admin-content');
+        const navLogin = document.getElementById('nav-login');
+        const userMenu = document.getElementById('user-menu');
+
+        if (token && user) {
+            authRequired.style.display = 'none';
+            adminContent.style.display = 'flex';
+            navLogin.style.display = 'none';
+            userMenu.style.display = 'block';
+            document.getElementById('user-name').textContent = user.username;
+            if (user.role === 'admin') {
+                document.getElementById('user-badge').textContent = 'ADMIN';
+                document.getElementById('user-badge').classList.add('show');
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
+            }
+        } else {
+            authRequired.classList.add('show');
+        }
+
+        document.getElementById('user-btn').addEventListener('click', () => {
+            document.getElementById('user-dropdown').classList.toggle('show');
+        });
+
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.user-menu')) {
+                document.getElementById('user-dropdown').classList.remove('show');
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('auth_user');
+            window.location.href = 'index.html';
+        });
+
+        function getAuthHeaders() {
+            const t = localStorage.getItem('auth_token');
+            return t ? { 'Authorization': `Bearer ${t}` } : {};
+        }
+
+        function getMangas() { return JSON.parse(localStorage.getItem('ol_mangas') || '[]'); }
+        function saveMangas(arr) { localStorage.setItem('ol_mangas', JSON.stringify(arr)); }
+
+        function updateNamePreview() {
+            const nextId = getMangas().length;
+            document.getElementById('cover-name-preview').textContent = `${nextId}.png`;
+        }
+
+        const coverInput = document.getElementById('manga-cover');
+        const coverPreview = document.getElementById('cover-preview');
+        coverInput.addEventListener('change', () => {
+            const file = coverInput.files[0];
+            if (file) { coverPreview.style.display = 'block'; coverPreview.src = URL.createObjectURL(file); }
+        });
+
+        function renderList(filter = '') {
+            const mangas = getMangas();
+            document.getElementById('count').textContent = mangas.length;
+            updateNamePreview();
+
+            const lower = filter.toLowerCase();
+            const filtered = filter
+                ? mangas.filter(m =>
+                    m.title.toLowerCase().includes(lower) ||
+                    m.desc.toLowerCase().includes(lower) ||
+                    m.type.toLowerCase().includes(lower) ||
+                    (m.author || '').toLowerCase().includes(lower) ||
+                    (m.tags || []).some(t => t.toLowerCase().includes(lower))
+                )
+                : mangas;
+
+            const container = document.getElementById('manga-list-container');
+            if (filtered.length === 0) {
+                container.innerHTML = filter
+                    ? '<p style="color:var(--text-muted);font-size:0.9rem;">Sin resultados para esa búsqueda.</p>'
+                    : '<p style="color:var(--text-muted);font-size:0.9rem;">Sin mangas indexados aún.</p>';
+                return;
+            }
+            container.innerHTML = filtered.map(m => `
+                <div class="admin-item">
+                    <span class="admin-item-id">#${m.id}</span>
+                    <span class="admin-item-title">${m.title}</span>
+                    <span class="admin-item-type">${m.type} · ${m.year}${m.author ? ' · ' + m.author : ''}</span>
+                    ${m.tags && m.tags.length ? `<span style="font-size:0.7rem;color:var(--text-muted);">${m.tags.slice(0,3).join(', ')}</span>` : ''}
+                    <button class="admin-item-delete" onclick="deleteManga(${m.id})">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('admin-manga-search').addEventListener('input', (e) => {
+            renderList(e.target.value);
+        });
+
+        window.deleteManga = function(id) {
+            if (!confirm('¿Eliminar este manga del índice?')) return;
+            let mangas = getMangas().filter(m => m.id !== id);
+            mangas = mangas.map((m, i) => ({ ...m, id: i, image: `assets/mangas/${i}.png` }));
+            saveMangas(mangas);
+            renderList(document.getElementById('admin-manga-search').value);
+            showFeedback('Manga eliminado del índice.', 'success');
+        };
+
+        document.getElementById('add-manga-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('manga-title').value.trim();
+            const type = document.getElementById('manga-type').value;
+            const year = parseInt(document.getElementById('manga-year').value);
+            const author = document.getElementById('manga-author').value.trim();
+            const volumes = parseInt(document.getElementById('manga-volumes').value) || null;
+            const desc = document.getElementById('manga-desc').value.trim();
+            const tagsRaw = document.getElementById('manga-tags').value;
+            const tags = tagsRaw.split(',').map(t => t.trim()).filter(Boolean);
+
+            if (!title) return showFeedback('El título es obligatorio.', 'error');
+
+            const mangas = getMangas();
+            const newId = mangas.length;
+
+            const coverFile = coverInput.files[0];
+            if (coverFile) {
+                const formData = new FormData();
+                formData.append('id', newId);
+                formData.append('category', 'mangas');
+                formData.append('cover', coverFile);
+                try {
+                    await fetch('/api/upload', { method: 'POST', headers: getAuthHeaders(), body: formData });
+                } catch (err) {
+                    console.warn('Servidor no disponible:', err);
+                }
+            }
+
+            mangas.push({
+                id: newId,
+                title,
+                type,
+                year,
+                author: author || 'Desconocido',
+                volumes,
+                desc: desc || 'Sin descripción.',
+                tags,
+                image: `assets/mangas/${newId}.png`
+            });
+            saveMangas(mangas);
+            renderList(document.getElementById('admin-manga-search').value);
+            e.target.reset();
+            coverPreview.style.display = 'none';
+            showFeedback(`✅ "${title}" añadido al índice como #${newId}`, 'success');
+        });
+
+        function showFeedback(msg, type) {
+            const fb = document.getElementById('feedback');
+            fb.textContent = msg;
+            fb.className = `admin-feedback show ${type}`;
+            setTimeout(() => fb.className = 'admin-feedback', 4000);
+        }
+
+        if (token && user) renderList();
+    </script>
+</body>
+</html>
