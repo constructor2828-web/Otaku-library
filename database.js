@@ -1,8 +1,23 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 const crypto = require('crypto');
+const fs = require('fs');
 
-const dbPath = path.join(__dirname, 'library.db');
+let dbPath = path.join(__dirname, 'library.db');
+
+if (process.env.VERCEL) {
+    const tmpPath = path.join('/tmp', 'library.db');
+    if (!fs.existsSync(tmpPath)) {
+        try {
+            fs.copyFileSync(dbPath, tmpPath);
+            console.log('Database copied to /tmp for Vercel execution.');
+        } catch (err) {
+            console.error('Error copying database to /tmp', err);
+        }
+    }
+    dbPath = tmpPath;
+}
+
 const db = new sqlite3.Database(dbPath);
 
 db.serialize(() => {

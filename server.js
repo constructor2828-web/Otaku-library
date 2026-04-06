@@ -138,6 +138,10 @@ app.post('/api/auth/logout', (req, res) => {
     res.json({ success: true, message: 'Sesión cerrada' });
 });
 
-app.listen(PORT, () => {
-    console.log(`Servidor de Otaku Library corriendo en http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+    app.listen(PORT, () => {
+        console.log(`Servidor de Otaku Library corriendo en http://localhost:${PORT}`);
+    });
+}
+
+module.exports = app;
